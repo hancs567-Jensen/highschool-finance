@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>錢包失蹤事件｜高中生的第一堂金融偵探課</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FDFBF7;
+  --card: #FFFFFF;
+  --text: #2C2416;
+  --text-muted: #7A6F5E;
+  --text-light: #A89F8E;
+  --accent: #8B6F3E;
+  --accent-light: #F5EFE3;
+  --border: #E8E0D0;
+  --chapter-line: #D4C4A0;
+  --serif: 'Noto Serif TC', 'Georgia', serif;
+  --sans: 'Noto Sans TC', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  line-height: 1.9;
+  min-height: 100vh;
+}
+
+/* ── 頂部導覽 ── */
+.top-bar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.book-title-nav {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+.back-link {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: none;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 14px;
+  background: var(--bg);
+}
+.back-link:hover { color: var(--accent); border-color: var(--chapter-line); }
+
+/* ── 封面頁 ── */
+#cover-page { max-width: 680px; margin: 0 auto; padding: 60px 32px 80px; }
+
+.cover-ornament {
+  text-align: center;
+  margin-bottom: 40px;
+  color: var(--chapter-line);
+  font-size: 20px;
+  letter-spacing: 8px;
+}
+.cover-main-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.3;
+  margin-bottom: 16px;
+  letter-spacing: 4px;
+}
+.cover-sub {
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 2px;
+  margin-bottom: 48px;
+}
+.cover-divider {
+  width: 60px;
+  height: 1px;
+  background: var(--chapter-line);
+  margin: 0 auto 48px;
+}
+
+/* 作者區 */
+.author-block {
+  background: var(--accent-light);
+  border: 1px solid var(--chapter-line);
+  border-radius: 4px;
+  padding: 28px 32px;
+  margin-bottom: 40px;
+}
+.author-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.author-name {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.author-bio {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+/* 書介 */
+.book-intro-block {
+  margin-bottom: 48px;
+}
+.book-intro-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--text-light);
+  letter-spacing: 3px;
+  margin-bottom: 14px;
+}
+.book-intro-text {
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 2;
+  border-left: 2px solid var(--chapter-line);
+  padding-left: 20px;
+}
+
+/* 目錄 */
+.toc-title {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--text-light);
+  letter-spacing: 4px;
+  text-align: center;
+  margin-bottom: 28px;
+}
+.toc-list { list-style: none; }
+.toc-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+  cursor: pointer;
+  transition: all .18s;
+}
+.toc-item:last-child { border-bottom: none; }
+.toc-item:hover .toc-ch-title { color: var(--accent); }
+.toc-item:hover .toc-dots { border-color: var(--accent); }
+.toc-num {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text-light);
+  width: 52px;
+  flex-shrink: 0;
+  letter-spacing: 1px;
+}
+.toc-ch-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--text);
+  flex: 1;
+  transition: color .18s;
+}
+.toc-ch-sub {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text-light);
+  display: block;
+  margin-top: 3px;
+}
+.toc-arrow {
+  font-size: 14px;
+  color: var(--text-light);
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+.toc-item:hover .toc-arrow { color: var(--accent); }
+
+/* ── 章節閱讀頁 ── */
+#chapter-page { display: none; max-width: 680px; margin: 0 auto; padding: 48px 32px 80px; }
+
+.ch-header { text-align: center; margin-bottom: 56px; }
+.ch-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--text-light);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  display: block;
+}
+.ch-main-title {
+  font-family: var(--serif);
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 14px;
+  letter-spacing: 2px;
+}
+.ch-subtitle {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+.ch-header-rule {
+  width: 40px;
+  height: 1px;
+  background: var(--chapter-line);
+  margin: 24px auto 0;
+}
+
+/* 故事內文 */
+.story-body { margin-bottom: 56px; }
+.story-body p {
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--text);
+  line-height: 2.1;
+  margin-bottom: 22px;
+  text-align: justify;
+}
+.story-body p:last-child { margin-bottom: 0; }
+.dialogue {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.key-line {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--accent);
+  border-left: 3px solid var(--accent);
+  padding: 16px 20px;
+  margin: 28px 0;
+  background: var(--accent-light);
+  border-radius: 0 4px 4px 0;
+  line-height: 1.8;
+}
+.formula-block {
+  font-family: var(--sans);
+  font-size: 15px;
+  text-align: center;
+  padding: 20px;
+  border: 1px solid var(--chapter-line);
+  border-radius: 4px;
+  background: var(--card);
+  margin: 24px 0;
+  color: var(--text);
+  line-height: 2;
+}
+.section-break {
+  text-align: center;
+  color: var(--chapter-line);
+  font-size: 16px;
+  letter-spacing: 8px;
+  margin: 40px 0;
+}
+
+/* 學習重點 */
+.learn-block {
+  border-top: 1px solid var(--border);
+  padding-top: 40px;
+  margin-bottom: 40px;
+}
+.block-title {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--text-light);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.learn-item {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 18px;
+  align-items: flex-start;
+}
+.learn-num {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--accent);
+  border: 1px solid var(--chapter-line);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.learn-text {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.85;
+}
+.learn-text strong { color: var(--text); font-weight: 500; }
+
+/* 任務卡 */
+.task-block {
+  background: var(--accent-light);
+  border: 1px solid var(--chapter-line);
+  border-radius: 4px;
+  padding: 24px 28px;
+  margin-bottom: 40px;
+}
+.task-block .block-title { text-align: left; margin-bottom: 16px; }
+.task-text {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 2;
+}
+
+/* 思考題 */
+.think-block { margin-bottom: 48px; }
+.think-list { list-style: none; }
+.think-list li {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text-muted);
+  padding: 10px 0 10px 24px;
+  border-bottom: 1px dashed var(--border);
+  position: relative;
+  line-height: 1.7;
+}
+.think-list li:last-child { border-bottom: none; }
+.think-list li::before {
+  content: '◇';
+  position: absolute;
+  left: 0;
+  color: var(--chapter-line);
+  font-size: 11px;
+  top: 13px;
+}
+
+/* 章節導覽 */
+.ch-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+  gap: 16px;
+}
+.ch-nav-btn {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 20px;
+  background: var(--card);
+  transition: all .18s;
+  flex: 1;
+  text-align: center;
+}
+.ch-nav-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.ch-nav-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+.ch-nav-btn.primary:hover { background: #7A5F35; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="book-title-nav" onclick="goHome()">錢包失蹤事件</div>
+  <div class="back-link" id="back-link" onclick="goHome()">← 回目錄</div>
+</div>
+
+<!-- 封面 / 目錄 -->
+<div id="cover-page">
+  <div class="cover-ornament">✦ ✦ ✦</div>
+  <h1 class="cover-main-title">錢包失蹤事件</h1>
+  <p class="cover-sub">高中生的第一堂金融偵探課</p>
+  <div class="cover-divider"></div>
+
+  <div class="author-block">
+    <div class="author-label">作者介紹</div>
+    <div class="author-name">韓千山</div>
+    <div class="author-bio">財金教育工作者與大學教師，長期關注青少年金融素養、投資教育、創新學習與AI時代的財經知識轉譯。致力於把艱深的金融概念，轉化為學生聽得懂、讀得下去、用得上的故事與教材，幫助年輕人建立理財判斷力、風險意識與面對未來的選擇能力。</div>
+  </div>
+
+  <div class="book-intro-block">
+    <div class="book-intro-label">本書介紹</div>
+    <div class="book-intro-text">《錢包失蹤事件：高中生的第一堂金融偵探課》是一部結合校園故事、理財知識與金融思辨的青少年金融成長小說。故事從阿哲發現自己的零用錢「不知不覺消失」開始，帶領讀者進入一場有趣又真實的金融偵探任務。書中五位高中生各自代表不同的金錢性格，全書透過十二個情境故事，依序帶出記帳、預算、資產配置、股票、ETF、財報與金融職涯探索。每一章都不是生硬說教，而是讓角色在犯錯、猶豫、查證與修正中學會判斷。</div>
+  </div>
+
+  <div class="cover-divider"></div>
+  <div class="toc-title">目　錄</div>
+  <ul class="toc-list" id="toc-list"></ul>
+</div>
+
+<!-- 章節閱讀頁 -->
+<div id="chapter-page">
+  <div class="ch-header">
+    <span class="ch-label" id="ch-label"></span>
+    <h2 class="ch-main-title" id="ch-title"></h2>
+    <p class="ch-subtitle" id="ch-subtitle"></p>
+    <div class="ch-header-rule"></div>
+  </div>
+  <div class="story-body" id="story-body"></div>
+  <div class="learn-block">
+    <div class="block-title">這一章你學到了什麼</div>
+    <div id="learn-body"></div>
+  </div>
+  <div class="task-block">
+    <div class="block-title">任　務　卡</div>
+    <div class="task-text" id="task-body"></div>
+  </div>
+  <div class="think-block">
+    <div class="block-title">思　考　題</div>
+    <ul class="think-list" id="think-body"></ul>
+  </div>
+  <div class="ch-nav" id="ch-nav"></div>
+</div>
+
+<script>
+const chapters = [
+{
+  title:'錢包失蹤事件',
+  sub:'生活理財的第一步：追查錢的去向',
+  story:`<p>阿哲第一次覺得，錢包是個慣犯。</p>
+<p>星期五下午，南山高中側門外的空氣裡同時飄著三種氣味：炸雞、手搖飲，還有剛放學的那種解脫感。學生從校門湧出來，背包、制服、各種聲音——有人大叫「快去搶位子」，有人低頭滑手機走路，有人站在飲料店前面盯著菜單，表情認真得像在選科系。</p>
+<p>阿哲擠在人群邊緣，把手伸進書包，準備掏錢包。今晚的計畫很完整：拉麵、電影、也許再去便利商店晃一圈，和同學一起把這個星期的疲倦消化掉。從下午最後一堂數學課開始，他的腦子就已經從二次函數滑到叉燒的油花上了。那種期待很具體，具體到他幾乎聞得到湯頭的味道。</p>
+<p>錢包摸到了。打開。</p>
+<p>一張一百元鈔票，兩枚十元硬幣，幾張揉皺的發票。</p>
+<p>阿哲盯著那個畫面看了很久，像在等它解釋什麼。不是驚訝，是一種被背叛的感覺。今天二十六號，還有五天才發零用錢。</p>
+<p>旁邊的阿豪靠過來，側著頭瞄了一眼：<span class="dialogue">「又了？」</span></p>
+<p><span class="dialogue">「沒有又。就是今天剛好比較少。」</span></p>
+<p><span class="dialogue">「你每個月底都『今天剛好比較少』。」</span></p>
+<p>阿哲沒有回話。因為沒辦法反駁。</p>
+<p>阿豪把手機轉過來推到他面前。螢幕上是個投資社群的截圖，一個股票代號旁邊跟著一條紅色箭頭朝上，留言區有人連貼了五個火箭。</p>
+<p><span class="dialogue">「你知道這週漲多少嗎？我模擬買的，三天，九個百分點。你辛苦記帳一個月，能存多少？」</span></p>
+<p>阿哲看著那個截圖，說不出話。不是因為被說服了，而是因為腦子裡有個聲音悄悄說：他好像說得不是完全沒道理。</p>
+<p>小羽剛好從旁邊走過，瞥了一眼阿豪的手機。<span class="dialogue">「那家公司做什麼的？」</span></p>
+<p><span class="dialogue">阿豪聳肩。「漲就好了吧？」</span></p>
+<p>小羽沒有再說什麼，表情是那種「我現在懶得解釋」的平靜，然後繼續往前走。</p>
+<p>最後，拉麵和電影當然沒去成。阿哲搭公車回家，窗外招牌一個個滑過去：飲料店、炸雞店、便利商店、手機配件店。以前這些店只是放學路上的背景，這天他卻有點懷疑，這些店是不是全都曾經從他的錢包裡帶走一點什麼。</p>
+<p>回到家，他第一次認真打開手機備忘錄，開始回想這一週花了哪些錢。</p>
+<p>星期一，早餐加飲料八十元。星期二，早餐七十五元，放學手搖飲六十元。星期三，交通費、便利商店點心，還有遊戲限時角色。星期四，網購小物兩百八十元，免運門檻差一點點就達到，所以又加了一個小東西。</p>
+<p>他越寫越安靜。每一筆單獨看都不大，甚至每一筆都能找到理由。可是當這些理由全部排在一起，它們就不再是理由，而是一條清楚的金錢路線。</p>
+<p>阿哲第一次有點懂那種感覺：不是被某一隻大怪獸吃掉，而是被一群小螞蟻一點一點搬走。</p>
+<div class="section-break">· · ·</div>
+<p>第二週，金融理財營正式開始。林老師走進教室，沒有先說「今天我們要學什麼」，拿了一支白板筆，在白板中央慢慢寫下六個字：錢包失蹤事件。</p>
+<p>教室先是安靜了一秒，接著有人笑出聲。</p>
+<p>林老師轉過身：<span class="dialogue">「從今天起，這不是一堂背名詞的課。你們要把自己當成金融偵探。第一個案件：查清楚你們的錢為什麼不見了。」</span></p>
+<p>他在白板左側寫下四個問題：錢從哪裡來？錢花到哪裡去？哪些錢應該留下來？哪些錢不能亂碰？</p>
+<p>這四個問題一出現，教室比剛才更安靜。因為它們不像考試題目，卻比考試題目更難逃掉。</p>
+<p>接著，林老師請每個人拿出紙，把過去七天的支出分成三類：<strong>必要</strong>（午餐、交通、教材）、<strong>想要</strong>（飲料、電影、聚餐）、<strong>衝動消費</strong>（沒有事先規劃，被情緒或折扣影響才花的）。</p>
+<p>阿哲低頭看著自己的紙。早餐、交通——必要。手搖飲——想要，也許。遊戲限時角色——他猶豫了一下，寫在衝動那欄。網購小物——他一開始寫想要，想了三秒，划掉，改成衝動。</p>
+<p>林老師走過來，看了一眼他的紙，只問了一句：<span class="dialogue">「你最意外的是哪一項？」</span></p>
+<p><span class="dialogue">「飲料和點心那一列。我以為這沒多少，但加起來比我想的多很多。」</span></p>
+<p>林老師請小羽把她的支出表分享給全班看。大家一看才發現——小羽也有飲料，也有聚餐，也有網購，只是每一項旁邊都有一個上限數字，而且她的零用錢從一開始就分成了三個部分：</p>
+<div class="key-line">生活帳戶、儲蓄帳戶、預備金帳戶。</div>
+<p>小羽說，她每個月有四千元。拿到錢的第一件事，是先把八百元轉進儲蓄帳戶——那是她的筆電基金；再把五百元放進預備金——那是她留給突發狀況的錢，例如手機壞掉、臨時看醫生或考試報名費。剩下的兩千七百元，才是這個月真正能拿去吃飯、交通、社交、娛樂的生活費。</p>
+<p>阿哲聽完，第一個反應是覺得麻煩。但他想到了一件事：如果他自己也這樣做，上次耳機壞掉，就不需要跟媽媽預支下個月零用錢。</p>
+<p>林老師在白板上寫下兩個公式：</p>
+<div class="formula-block">
+❌ 儲蓄 ＝ 收入 − 支出（先花，月底剩多少才存多少）<br>
+✅ 支出 ＝ 收入 − 儲蓄目標（先存，再決定能花多少）
+</div>
+<p>阿哲盯著這兩個公式，第一次覺得數學符號沒有那麼無聊。這兩個公式改變的只是一個順序——但那個順序，讓結果完全不同。</p>
+<p>那天放學後，他走過手搖飲店門口，停了一下。不是決定從此不喝飲料，只是在掏錢之前停了幾秒，問了自己一個問題：我現在是真的想喝，還是只是因為剛好經過？</p>
+<p>最後他走進便利商店，買了一瓶普通的水。走出來的時候，他覺得理財大概就是從這種小到沒有人注意的地方開始長出來的。</p>`,
+  learns:['<strong>記帳的目的不是折磨自己，而是看見自己的選擇。</strong>把支出分成必要、想要和衝動消費，找出那群悄悄搬走你錢的小螞蟻。','<strong>先儲蓄再支出，效果差很多。</strong>小羽的三帳戶方法——生活帳戶、儲蓄帳戶、預備金帳戶——從一開始就決定每一筆錢的任務。','<strong>財務目標要有數字，才有方向。</strong>「我要在二十個月內存到二萬四千元，每月存八百元」才是可以執行的計畫。','<strong>金融安全是理財的地基。</strong>帳戶不能借、密碼不能給、驗證碼不能說——這三件事比任何投資技巧都更基本。'],
+  task:'請連續記錄七天支出，把每一筆分成必要、想要或衝動消費。完成後問自己：七天總支出是多少？最大支出類別是哪項？哪三筆最可能是衝動消費？如果下週想多存一百元，你會先調整哪一項？你需要設計自己的三帳戶嗎？各打算放多少？',
+  thinks:['阿哲一開始為什麼覺得自己沒有亂花錢？','小額支出為什麼容易被忽略？','小羽的三帳戶方法，最重要的精神是什麼？','預備金和儲蓄目標，有什麼不一樣？','如果有人請你借帳戶收款，為什麼不能答應？','你自己最容易失控的支出是哪一類？','你希望自己的第一個財務目標是什麼？']
+},
+{
+  title:'那封幾乎是真的簡訊',
+  sub:'數位帳戶、行動支付與金融安全',
+  story:`<p>宇恩一直有一種隱隱的自信：詐騙這種事，不會發生在他身上。他熟悉手機、熟悉App、熟悉網路語言，對科技的警覺性算高。</p>
+<p>他這樣相信著，直到星期三晚上九點十七分。</p>
+<p>手機螢幕突然亮起來，他順手瞄了一眼，簡訊寫著：</p>
+<div class="key-line">【銀行通知】您的數位帳戶因異常登入，部分功能將暫停。請於今日 23:59 前完成身分驗證，以免影響轉帳與支付功能。</div>
+<p>宇恩第一個反應，不是害怕，而是不耐煩。他心想，銀行偶爾發安全通知也很正常。而且，這封簡訊看起來真的太像真的了——它有銀行名稱，有正式語氣，格式和以前收過的官方通知很像。</p>
+<p>腦子裡有個聲音說，金融偵探課才剛講過，不要亂點連結。但另一個聲音更具體、也更煩人：如果帳戶真的被暫停，明天午餐刷卡不能用怎麼辦？</p>
+<p>宇恩盯著那個截止時間，心裡悄悄長出一種不安。他點了連結。</p>
+<p>畫面跳出來的瞬間，他的警覺心放下了一點——那個網頁幾乎和他平常登入的銀行頁面一模一樣。Logo在左上角，背景顏色一樣，欄位排列一樣，連頁面底部的版權聲明和客服電話都有。頁面要求他輸入帳號、密碼，接著進行身分驗證。</p>
+<p>宇恩的手指停在鍵盤上方。他覺得應該沒問題。</p>
+<p>然後，他忽然想起林老師在白板上寫的那三行字：</p>
+<div class="key-line">帳戶不能借。密碼不能給。驗證碼不能說。</div>
+<p>他的手指凍住了。不是因為他已經找到破綻，而是因為他突然意識到，這個網站正在向他要的東西，剛好就是那三行字裡說絕對不能給出去的東西。</p>
+<p>他把手機放到桌上，深吸一口氣。然後關掉那個頁面，自己打開瀏覽器，搜尋銀行官方網站，從搜尋結果找到真正的官方連結，再登入帳戶。</p>
+<p>帳戶完全正常。沒有異常通知，沒有功能暫停，連一封站內信都沒有。</p>
+<p>宇恩坐在椅子上，盯著手機看了很久，背後慢慢起了一層冷汗。那封簡訊只差一步——他的手指幾乎已經放到密碼欄位上了。</p>
+<div class="section-break">· · ·</div>
+<p>隔天，林老師把截圖投影到白板上，在左邊寫「它為什麼讓人相信」，右邊寫「它哪裡有問題」。他請宇恩說出昨天自己為什麼差點相信。宇恩沉默了幾秒，還是說了。</p>
+<p>第一，簡訊看起來很正式；第二，他最近確實常常登入數位帳戶，「帳戶有異常」感覺很切身；第三，訊息說功能要暫停，讓他擔心明天沒辦法正常付款；第四，截止時間讓他覺得不立刻處理就會有麻煩；第五，假網頁做得太像真的，他一眼沒有認出來。</p>
+<p>林老師在白板左邊寫下三個詞：</p>
+<div class="key-line">熟悉。恐懼。急迫。——這是詐騙讓你相信的三件武器。</div>
+<p>很多詐騙不是開門見山叫你匯錢，而是先把人推進某種情緒裡。它讓你覺得這件事和你有關係，讓你害怕帳戶出問題，再讓你覺得時間不夠用——最後，你會把平常記得的所有安全原則，暫時放到旁邊去。</p>
+<p>宇恩後來把昨晚那封假銀行簡訊存進一個新資料夾，取名：金融偵探案件簿。</p>
+<p>阿哲看見，笑了一下。<span class="dialogue">「你還真打算當偵探？」</span></p>
+<p><span class="dialogue">「不是我要當。是這個世界會逼你學會查。」</span></p>`,
+  learns:['<strong>數位帳戶讓你看見錢的流向。</strong>查餘額、追蹤交易紀錄、把生活費和儲蓄目標分開管理，讓帳戶變成工具。','<strong>行動支付快，但「快」有時候是個問題。</strong>付款速度越快，花錢感覺越弱，開啟交易通知、定期看消費紀錄是基本功。','<strong>詐騙不靠粗糙，靠熟悉、恐懼和急迫。</strong>遇到可疑訊息，先慢下來，自己找官方管道查證，不從簡訊連結登入。','<strong>帳戶、密碼、驗證碼是你的金融身分證。</strong>一旦出問題，影響的不只是這一次的錢，而是往後的信用和未來。'],
+  task:'誠實填寫數位金融安全自我檢查：我是否開啟行動支付交易通知？是否每週至少看一次交易紀錄？是否知道自己綁定了哪些支付工具？遇到帳戶異常，我的正確處理方式是什麼？如果朋友想借我的帳戶收款，我會怎麼說？',
+  thinks:['宇恩一開始為什麼差點相信那封簡訊？','為什麼詐騙訊息常常製造「今天以前」的急迫感？','數位帳戶對高中生最實際的好處是什麼？','行動支付為什麼容易讓人花錢變無感？','OTP驗證碼為什麼不能告訴任何人，包括自稱是銀行客服的人？','你曾經收到過看起來很像官方通知的可疑訊息嗎？你當時怎麼處理？']
+},
+{
+  title:'10,000元紅包大作戰',
+  sub:'資產配置不是選最會賺，而是選最適合',
+  story:`<p>小晴收到紅包的時候，第一個念頭不是投資，而是一台筆電。她已經看了好幾個月，規格查了又查，數字背得比數學公式還熟。問題只有一個：兩萬多元，對高中生來說是個需要認真面對的數字。</p>
+<p>深紅色的袋子，邊角有一點金色印花，裡面是十張嶄新的千元大鈔。她盯著它看了一會兒，覺得金融偵探課上了兩章之後，自己好像沒辦法再假裝錢只是放著就好。</p>
+<p>林老師走進教室，手上拿著一疊淡黃色的紙：「10,000元挑戰。」教室立刻熱起來。</p>
+<p><span class="dialogue">阿豪靠在椅背上：「全部買會漲的股票不就好了？」</span></p>
+<p>林老師沒有急著發紙，先把燈關掉，投影出一張空白的圓餅圖，在白板上寫下一句讓教室慢慢安靜下來的話：</p>
+<div class="key-line">這筆錢什麼時候要用？</div>
+<p>他在白板上畫了三個盒子：三個月內會用的錢、一年內會用的錢、五年十年後才會用的錢。</p>
+<p><span class="dialogue">「如果下個月要繳考試報名費，你會把錢放進每天大幅波動的東西嗎？如果一年後要買筆電，你能不能接受這筆錢剛好在市場下跌時少掉兩成？」</span></p>
+<p>小晴聽到「一年後要買筆電」，心裡像被人按了一下。她原本一直在想哪種商品最好，可是林老師問的根本不是商品——他問的是時間，是距離，是這筆錢和她的目標之間隔著多長的路。</p>
+<p>林老師說了一個比喻：不同資產像不同交通工具。走路慢但安全；腳踏車彈性高但要自己保持平衡；汽車快但需要技術；高鐵效率高但不能隨便跳車。投資也是一樣，沒有一種工具永遠最好，只有它適不適合你的目的地、你有多少時間、你能不能接受路上的顛簸。</p>
+<p>阿哲聽到這裡，突然比較懂了——如果只是去巷口買早餐，叫高鐵來接你很荒謬；如果要從台北到高雄，走路也不實際。問題不是哪種交通工具最厲害，而是你要去哪裡、多快要到、萬一塞車能不能接受。</p>
+<div class="section-break">· · ·</div>
+<p>分組討論開始，五個人圍成一圈。阿豪第一個出手：股票八千，ETF兩千。小羽掃了一眼，眉頭立刻皺起：<span class="dialogue">「如果跌了呢？」</span></p>
+<p><span class="dialogue">「跌了再等它漲回來。」</span></p>
+<p><span class="dialogue">「如果一年後要用呢？」</span></p>
+<p><span class="dialogue">「那就不要一年後用啊。」</span></p>
+<p>小晴聽到這句話，心裡悄悄不舒服。阿豪說得很輕鬆，好像錢只要追求最大報酬就夠了，根本不需要有別的任務。但對她來說，那一萬元不是籌碼，是一台筆電，是作品集，是某個可能影響她未來的東西。</p>
+<p>小晴寫下她最後的方案：存款與筆電基金六千元，預備金兩千元，ETF學習觀察一千元，金融書籍或線上課程一千元。</p>
+<p><span class="dialogue">阿豪瞄了一眼：「ETF才一千，這樣能學到什麼？」</span></p>
+<p>小晴沒有立刻回答，看著自己的表格，說：<span class="dialogue">「我不是用這一萬元來證明我很會投資。我一年後可能要買筆電，大部分錢不能承受太大波動。ETF那一千元不是為了賺很多，是為了開始學。」</span></p>
+<p>阿哲聽到這句話，在心裡點了個頭。他忽然發現，小晴的方案不是最刺激的，也不是最保守的，但它有一個其他方案都沒有的東西——它知道自己為什麼存在。</p>`,
+  learns:['<strong>投資前最重要的問題不是「哪個商品最會賺」，而是「這筆錢什麼時候要用」。</strong>短期要用的錢，不適合放在高波動資產裡。','<strong>不同資產有不同性格。</strong>股票、ETF、債券、保險、黃金、虛擬貨幣，各有優缺和適合場合，沒有一種工具永遠最好。','<strong>資產配置讓每一筆錢站在最適合它的位置。</strong>不是膽大或膽小的問題，而是錢的任務、時間和你能承受的風險三者對齊的問題。'],
+  task:'假設你有10,000元，設計一份配置計畫。這筆錢用來做什麼？預計使用時間：3個月內、1年內、3年內，還是5年以上？你最重視安全、成長、彈性還是學習？如果這筆配置下跌20%，會不會影響你的生活或計畫？你是否真的了解自己選的商品？',
+  thinks:['小晴為什麼沒有把一萬元全部拿去投資？','阿豪的配置報酬機會看起來高，最大問題在哪？','小羽的配置很安全，可能有什麼盲點？','短期要用的錢為什麼不適合放在高波動資產？','ETF為什麼比單一股票更分散？它保證不會虧損嗎？','如果你真的收到一萬元紅包，你會怎麼安排？為什麼？']
+},
+{
+  title:'飆股英雄的一天',
+  sub:'股票不是代號，而是一家公司的一部分',
+  story:`<p>阿豪那天走進教室時，幾乎是帶著光進來的。有人一看見他進門，立刻喊：「股神來了！」他的模擬報酬率是全班第一，那檔跟著群組買進的股票漲超過兩成。數字亮在螢幕上，像不需要解釋的證明。</p>
+<p>阿哲坐在自己的位置上，心裡有點悶。他這幾週努力記帳，飲料少喝了幾杯，網購忍住了兩次，月底終於第一次沒有只剩一百元。可是那些努力加起來，省下的不過幾百元。阿豪只是看了群組、按了買進，模擬帳戶就多出好幾千元的虛擬獲利。</p>
+<p>因為阿豪看起來不像在學理財，而是在贏。</p>
+<p>林老師走進教室，在白板上寫了四個字：飆股英雄。</p>
+<p><span class="dialogue">「阿豪，今天這個案件，你願意當主角嗎？」</span></p>
+<p>林老師請他把那檔股票投影出來，那個紅色獲利數字很醒目，像一個安靜站在講台上的獎盃。</p>
+<p><span class="dialogue">林老師看了幾秒，問了一個很簡單的問題：「這家公司是做什麼的？」</span></p>
+<p><span class="dialogue">「科技相關吧。」</span></p>
+<p><span class="dialogue">「哪一種科技？」「應該是……AI供應鏈？」「主要產品是什麼？」</span></p>
+<p>阿豪沒有立刻回答。他滑了一下手機，想從群組截圖裡找，可是群組裡只有「主力進場」「法人卡位」「明天開高」，沒有任何一則訊息真正說明這家公司賣什麼、客戶是誰、怎麼賺錢。</p>
+<p>大家第一次發現，這位飆股英雄其實不知道自己買的是什麼。</p>
+<p>林老師在白板上畫了一家小店，寫上店名：星河飲品。</p>
+<p><span class="dialogue">「假設班上幾個同學一起開了一家手搖飲店——有人出錢，有人管店，有人設計菜單。開起來後，如果賺錢，要怎麼分？」</span></p>
+<div class="key-line">這就是股票概念的起點。買了股票的人，不是單純把錢放進一個會跳動的代號，而是取得公司所有權的一小部分。股票不是彩票，不是截圖，也不是一串會漲會跌的數字。它是一家公司的一小片。</div>
+<p>林老師繼續說：股利是公司把部分盈餘分給股東——但這不是免費紅包，公司把現金發出去之後，留在公司裡的錢也跟著少了。資本利得是買進和賣出的價差。</p>
+<p>下午的小組任務，每組用公開資料查一家公司：公司名稱是什麼？主要產品或服務？客戶是誰？最近有什麼重大消息？最大的風險是什麼？</p>
+<p>阿豪查自己買的那家公司，越查越煩，因為查資料不像看群組那麼痛快。群組給的都是讓人興奮的結論，公開資料卻常常給他很多不完整、需要判斷的訊息。</p>
+<p>報告時，阿豪說：<span class="dialogue">「自己一開始買進時，其實不知道這家公司的主要產品是什麼，只是看到群組推薦和股價突破。」</span>他停了一下，補了一句：<span class="dialogue">「不過它現在還是在漲。」</span></p>
+<p>林老師也笑了一下，沒有接著說教。他知道，阿豪現在還在獲利。真正的教訓還沒有發生。對一支正在上漲的股票來說，所有風險提醒都像背景音——音量夠低，人就會習慣忽略。只有等價格轉向，人才會突然想起那些曾經刻意跳過的問題。</p>`,
+  learns:['<strong>股票是一家公司的一小片，不是一個會跳動的代號。</strong>買進就是成為小股東，公司表現影響你的報酬。','<strong>短期上漲，不等於真正懂投資。</strong>市場有時先獎勵衝動，再懲罰它——只是時間不定。','<strong>買股票前至少問三件事：</strong>公司做什麼？公司怎麼賺錢？現在的價格合不合理？說不清楚，買的不是公司，而是氣氛。','<strong>FOMO（害怕錯過）是最安靜的陷阱。</strong>群組的熱鬧感讓人在沒想清楚的時候就按下買進。'],
+  task:'選一家你聽過的上市公司，完成偵查：公司名稱與股票代號？主要產品或服務？主要客戶是誰？公司如何賺錢？最近一則重要新聞？最大風險？你是否真的了解這家公司？如果買進後下跌20%，你會怎麼辦？',
+  thinks:['阿豪雖然賺錢，為什麼仍然有風險？','股利和資本利得有什麼不同？','股利為什麼不是免費紅包？','買股票前，為什麼不能只看股價有沒有上漲？','阿豪說「等它真的跌再說」，這句話有什麼問題？','你認為高中生第一次接觸股票，應該先研究個股還是先從ETF開始？']
+},
+{
+  title:'新聞說利多，股價卻下跌',
+  sub:'市場看的不是標題，而是預期',
+  story:`<p>阿豪的股票在星期二早上衝到最高點，至少那時候所有人都以為那只是另一個起點。班群從早自習開始就沒有安靜過，有人說「真的飛了」，有人開玩笑說以後金融理財課可以直接改名叫「阿豪老師飆股教室」。</p>
+<p>中午過後，新聞出來了：「某科技公司營收創新高，新產品需求強勁，展望審慎樂觀。」群組瞬間沸騰：「大利多確認。明天繼續開高。還沒上車真的不用怪別人。」</p>
+<p>放學前，阿豪又加碼了一次。沒有告訴任何人，因為他覺得沒有必要解釋——當結果這麼清楚時，解釋反而顯得多餘。</p>
+<p>可是隔天早上，市場沒有照著群組的劇本走。那檔股票開盤先小漲，然後賣壓出現，股價快速翻黑。第一節課前，跌破平盤；第二節下課，跌得更多；午休前，他前一天加碼的部位已經開始虧損。</p>
+<p>班群安靜了很多。那些昨天傳火箭符號的人，今天好像突然都有別的事要忙了。</p>
+<p>阿豪不能理解：新聞明明是好消息，為什麼股價會跌？</p>
+<p>林老師把那則新聞投影到白板上，把股價走勢圖投影在旁邊——新聞公布後，股價下跌。然後問：<span class="dialogue">「如果新聞是利多，為什麼股價會跌？」</span></p>
+<p>這次沒有人急著回答。</p>
+<p>小晴讀得很仔細，她發現新聞確實寫了營收創新高，但內文後半段提到毛利率受成本上升影響，未來仍需觀察。標題沒有寫成本壓力——那句話藏在比較小的地方。</p>
+<p>宇恩注意到「展望審慎樂觀」這個措辭：<span class="dialogue">「這種話不代表公司非常有把握。管理層通常不說太負面的話，但也不輕易給出明確承諾。『審慎樂觀』保留了很多空間。」</span></p>
+<p>小羽則把營收和獲利分開：<span class="dialogue">「營收創新高不代表淨利一定創新高。如果公司為了接單犧牲毛利，或成本上升吃掉利潤，營收變大也可能沒有讓股東真正賺更多錢。」</span></p>
+<p>林老師點頭，在白板上寫下一行字：</p>
+<div class="key-line">好消息，不一定夠好。</div>
+<p>市場價格不只反映消息本身，也反映投資人原本的期待。如果大家原本以為公司會成長30%，結果公布成長20%，新聞標題仍然可以寫「營收大增」，但對市場來說可能是不如預期。如果股價已經因為期待先漲了一段，消息公布後，投資人反而可能賣出落袋為安。</p>
+<p>阿豪聽到這裡，心裡像被什麼東西重推了一下。他原本以為自己提前站在好消息前面，現在才發現，當新聞真的出現時，它不再是新的驚喜，而像一張已經被拆開過的禮物——包裝還在，但裡面的東西早就被市場知道了。</p>
+<p>那天傍晚，阿豪第一次認真把自己的錯誤寫下來：錯誤一，只看標題沒有看內文；錯誤二，把營收成長當成獲利一定成長；錯誤三，沒有想過市場已經提前反映；錯誤四，因為害怕錯過而加碼；錯誤五，沒有設定如果判斷錯了自己怎麼辦。</p>
+<p>寫完後，他覺得很不舒服。不是字難寫，而是每一條都像在拆自己的面子。前幾天他是飆股英雄，今天他變成案件當事人。這個轉變不好受，卻比上課聽再多風險說明都更真實。</p>`,
+  learns:['<strong>好消息不一定夠好。</strong>股價反映的不只是消息，也反映投資人原本的期待。市場若已提前漲過，消息出來反而可能是賣出時機。','<strong>營收成長不等於獲利一定成長。</strong>成本上升、毛利率下降，都可能讓淨利落後。','<strong>標題只是開始，內文才是線索。</strong>真正重要的資訊，常藏在比標題更小的地方。','<strong>氣氛不是投資理由。</strong>群組推薦、大家看好——這些在下跌時像泡沫，捏一下就破了。'],
+  task:'選一則財經新聞，完成分析：新聞標題是什麼？表面上是利多、利空或中性？影響收入、成本、獲利還是競爭力？市場是否可能已提前反映？內文有沒有被標題淡化的風險？如果只看標題，可能產生什麼誤判？',
+  thinks:['阿豪看到「營收創新高」後，為什麼以為股價一定上漲？','好消息為什麼不一定讓股價上漲？','市場預期如何影響股價？','毛利率下降可能代表什麼問題？','如果你買的股票遇到利多不漲反跌，你會怎麼處理？']
+},
+{
+  title:'突破均線的誘惑',
+  sub:'技術分析可以看見市場痕跡，但不能替你保證未來',
+  story:`<p>阿豪開始討厭「不知道」這三個字。</p>
+<p>自從那則利多新聞讓他失望之後，他的股票就進入一種很折磨人的狀態。它沒有一路崩下去，也沒有漲回來，而是在一個不大不小的區間裡上下震盪。像一個問你問題卻永遠不給答案的人。</p>
+<p>前幾天當股神的感覺太真實了——被問下一檔、帳面獲利往上跳、同學圍過來的那種感覺，像把他推到一個比平常更高的地方。現在股票不漲了，他就像從那個位置滑下來一半，腳踩不到地面，手也不願意放開。他需要一個理由，一個能說服自己繼續相信的理由。</p>
+<p>那個理由在星期四早上出現了。群組裡有人貼出一張線圖，股價在前幾天跌破後又重新站了上去：「洗完再攻，二十日均線重新站回，第二波開始。」</p>
+<p>阿豪盯著那張圖，心跳慢慢加快。他打開模擬交易頁面，手指停在加碼按鈕上。這一次，他沒有立刻按下去，想起前一章自己寫的錯誤：因為害怕錯過而加碼。可是另一個聲音很快出現：這次不一樣，這次有技術訊號，這次是重新站上均線。</p>
+<p>小羽在旁邊聽見，抬起頭：<span class="dialogue">「線圖能告訴你公司變好了嗎？」</span></p>
+<p><span class="dialogue">「技術分析本來就不是看公司，是看市場趨勢。」</span></p>
+<p><span class="dialogue">「那如果市場趨勢只是短暫反彈呢？」</span></p>
+<p>阿豪沒有回答。他不喜歡小羽這種問題，因為她總是在他快要相信的時候，把地板抽掉一塊。</p>
+<p>林老師解釋均線：<span class="dialogue">「均線，就是一段時間內價格的平均。五日均線是最近五個交易日的平均價格，二十日均線是最近二十個交易日的平均。它可以幫我們看出價格的大方向——但它留下的是過去的痕跡，不能保證未來一定怎麼走。」</span></p>
+<p>他放上三張圖，三張都是股價重新站上二十日均線，但結果完全不同：第一張，突破後繼續上漲，走出一段明顯趨勢；第二張，突破後只漲了兩天，就跌回均線下方；第三張，突破當天成交量放大，隔天卻開高走低，留下長長的上影線。</p>
+<div class="key-line">技術分析是線索，不是判決。圖形最危險的地方，是讓人以為自己看見了確定性——尤其當你已經持有股票、已經害怕判斷錯誤時，你會特別容易在圖形裡找對自己有利的那一段。</div>
+<p>阿豪看著第三張圖，背後有點發冷。不完全一樣，但太像自己的那檔股票了。他原本想用均線證明自己還有機會，現在卻開始懷疑，均線也可能只是另一個包裝得更漂亮的理由。如果他只是因為害怕承認錯誤，才去找一條線來支持自己，那他不是在分析，而是在替情緒找證據。</p>
+<p>那天放學後，林老師問：<span class="dialogue">「你知道自己為什麼沒有加碼嗎？」</span></p>
+<p>阿豪沉默了很久，才回答：<span class="dialogue">「因為我分不清楚，我是看懂了突破，還是只是想把前面的錯誤凹回來。」</span></p>
+<p><span class="dialogue">「這就是進步。」</span></p>
+<p>阿豪有點意外。他以為進步是報酬率變高，是抓到下一檔飆股。可是林老師說，能分辨自己是在分析、還是在替情緒找理由——那也是一種進步。</p>`,
+  learns:['<strong>均線是平均，不是預言。</strong>它讓你觀察趨勢方向，但不保證未來走法。','<strong>同樣是突破均線，結果可能完全不同。</strong>有效突破有成交量支持、基本面配合；假突破缺乏買盤；題材突破最熱鬧也最容易套住衝動者。','<strong>技術分析是線索，不是判決。</strong>人容易在圖形裡只看對自己有利的那一段。','<strong>分清楚「想買」和「該不該買」，是一種進步。</strong>阿豪真正的進步，是第一次把這兩件事分開。'],
+  task:'選一檔股票，觀察它是否出現均線突破：成交量是否放大？突破前是否有重大新聞？公司基本面是否改善？是否可能只是題材或社群熱度？如果買進，停損或重新評估的條件是什麼？我是否只是因為害怕錯過而想買？',
+  thinks:['阿豪為什麼看見股票重新站上均線後，會想加碼？','均線代表什麼意思？','股價突破均線，為什麼不一定代表未來會繼續漲？','技術分析應該如何搭配新聞與財報一起使用？','阿豪這章真正的進步是什麼？']
+},
+{
+  title:'公司的健康檢查報告',
+  sub:'財報不是數字牆，而是公司身體裡的真相',
+  story:`<p>阿豪第一次主動把群組通知關掉。不是一個很大的動作，只是手指點進設定，把訊息提醒從「即時通知」改成「靜音」。但對阿豪來說，這個動作有點像把一間太吵的房間門輕輕關上。</p>
+<p>他開始想知道，那家公司到底是不是真的健康。不是股價看起來健康，不是群組說它健康——而是它的身體裡，有沒有問題。</p>
+<p>林老師走進教室時，手上拿著三張紙，分別用白色、藍色、黃色夾著，貼上白板。</p>
+<p><span class="dialogue">「今天我們要看公司的健康檢查報告。」</span></p>
+<p>他在白板上畫了一個人的身體輪廓：<span class="dialogue">「如果你想知道一個人身體健不健康，只看他今天穿得很精神，夠嗎？只聽他說自己很健康，夠嗎？所以你要看體檢報告。血壓、血糖、膽固醇、肝功能，每一項合起來才能讓你比較接近真相。看公司也一樣。」</span></p>
+<div class="formula-block">
+損益表：這段時間公司賺了多少？<br>
+<strong>營收 − 成本 − 費用 = 利潤</strong><br><br>
+資產負債表：某一天公司擁有什麼、欠多少？<br>
+<strong>資產 = 負債 + 股東權益</strong><br><br>
+現金流量表：現金從哪裡來，又流到哪裡去？
+</div>
+<p>阿豪聽到現金流量表時抬起頭。他想起那則「營收創新高」的新聞——原來不只營收和獲利不同，連獲利和現金都不一樣。公司可能看起來賺錢，卻不一定真的有足夠現金。</p>
+<p>林老師發下三家公司的案例：甲公司營收成長不快，但毛利率穩定、負債低、營業現金流為正；乙公司營收成長30%，但毛利率下降、負債比率高、營業現金流為負；丙公司股價最近大漲，新聞很多，獲利波動很大，現金流也不穩定。</p>
+<p>阿豪第一眼被乙公司吸引——「營收成長30%」，這個數字很亮。可是這一次，他沒有立刻下結論。他往後看，看到毛利率下降、負債比率高、營業現金流為負。如果是以前，他可能說成長高就是好。現在他開始覺得，高成長也可能是用很辛苦、很危險的方式換來的。</p>
+<p>下課後，阿豪走到林老師旁邊問：<span class="dialogue">「如果一家公司營收成長，但現金流不穩，算不好嗎？」</span></p>
+<p><span class="dialogue">「你先告訴我，你覺得可能原因有哪些？」</span></p>
+<p>阿豪想了一下，慢慢說：<span class="dialogue">「可能是客戶還沒付款，應收帳款增加。也可能是公司為了擴張買設備，現金流出。也可能是本業其實沒有真的賺到現金。」</span></p>
+<p><span class="dialogue">「這三種情況，風險一樣嗎？」「不一樣。」「所以你不能只看現金流正負，也不能只看營收成長。你要追問原因。」</span></p>
+<p>阿豪沉默了一下，忽然笑了：<span class="dialogue">「財報好麻煩。」</span></p>
+<p><span class="dialogue">林老師也笑：「真正的投資本來就麻煩。簡單的是口號。」</span></p>`,
+  learns:['<strong>財報是公司的健康檢查，不是嚇人的數字牆。</strong>股價漂亮、新聞很多，不代表公司一定健康。','<strong>三張報表各自回答不同問題。</strong>損益表看盈虧，資產負債表看財務體質，現金流量表看現金有沒有真的流入。','<strong>一個數字不能單獨定罪。</strong>營收高不一定健康，負債高不一定危險，現金流負也不一定是壞事——要追問原因。','<strong>假裝看懂，才危險。</strong>看不懂而繼續查是進步，看不懂卻假裝懂是風險。'],
+  task:'選一家公司，完成財務健康檢查：公司名稱？所屬產業？主要產品或服務？公司如何賺錢？營收是否成長？毛利率是否穩定？負債是否偏高？營業現金流是否為正？是否有大量應收帳款或存貨需要觀察？你認為這家公司健康嗎？為什麼？',
+  thinks:['為什麼財務報表可以比喻成公司的健康檢查報告？','損益表、資產負債表、現金流量表分別回答什麼問題？','為什麼營收成長不等於公司一定更健康？','為什麼會計上賺錢，不代表現金一定充足？','不同產業的毛利率為什麼不能直接比較？','阿豪這一章真正學到的是什麼？']
+},
+{
+  title:'好公司，也可能買太貴',
+  sub:'EPS、本益比、ROE與估值陷阱',
+  story:`<p>小羽第一次覺得，自己可能喜歡上了財報。她在家裡打開電腦，認真查了幾家公司，把營收、EPS、ROE、本益比和股利整理到同一張表，越整理越有一種奇怪的安心感。數字排在格子裡，比群組訊息安靜得多，不催促她上車，不說錯過可惜，不貼火箭符號。</p>
+<p>她看到一家公司幾乎符合她想像中的好公司——營收穩定成長，EPS不低，ROE漂亮，現金流看起來不差，品牌也有知名度。她盯著表格看了很久，忽然有一種很久沒有出現的衝動：也許這家公司可以買。</p>
+<p>隔天，她把資料帶到學校。阿哲看了一眼：<span class="dialogue">「哇，EPS很高。」</span>宇恩則滑到最後一欄，看見本益比時停了一下：<span class="dialogue">「可是它不便宜，本益比已經比同業高很多。」</span></p>
+<p>小羽沒有立刻說話。她知道本益比是股價除以EPS，可是當她看著那些整齊漂亮的財報數字，她其實不太想被本益比打斷。</p>
+<p>這種感覺很微妙。她以為自己不會像阿豪一樣被什麼吸引——阿豪迷戀的是股價上漲，她以為自己比較理性。現在她才發現，她迷戀的是財報整齊。兩種迷戀看起來不同，但都可能讓人忽略不想看的問題。</p>
+<p>林老師一進教室，就在白板上寫下一句話：</p>
+<div class="key-line">好公司，也可能不是好投資。</div>
+<p>他在白板上寫下一個例子：A公司EPS 10元，股價300元；B公司EPS 5元，股價75元。<span class="dialogue">「誰的EPS高？」</span>全班回答A公司。<span class="dialogue">「誰比較便宜？」</span>教室安靜了。</p>
+<p>A公司是EPS的30倍，B公司是EPS的15倍。用本益比來看，A公司反而貴很多。</p>
+<div class="formula-block">
+本益比 = 股價 ÷ EPS<br>
+ROE（股東權益報酬率）= 稅後淨利 ÷ 股東權益
+</div>
+<p>林老師說了一句讓小羽一下子懂了的話：<span class="dialogue">「高本益比就像一個被大家期待很高的學生。只要他考得很好，大家覺得理所當然；如果他只是稍微沒達到期待，反而會被放大檢討。」</span></p>
+<p>ROE要看是不是靠高負債撐起來的——如果一家公司借很多錢，用較少的股東權益撐出較高的獲利，ROE也可能看起來很漂亮，但背後的財務風險也跟著被放大了。</p>
+<p>報告時間，小羽說到最後，停了一下：<span class="dialogue">「我以前以為，保守就是選看起來最安全的公司。可是現在我覺得，真正的保守不是逃避波動，而是不要只看自己喜歡看的數字。」</span></p>
+<p>教室安靜了幾秒。阿豪看著小羽，心裡忽然有點佩服。前幾章，他覺得小羽只是怕風險。現在他發現，她也在面對自己的盲點。她不是不敢變，只是變得比較慢，也比較認真。</p>`,
+  learns:['<strong>EPS高，不代表股票便宜。</strong>EPS告訴你公司每股獲利能力，但不告訴你股價是否合理。','<strong>本益比是估值線索，不是判決。</strong>高本益比可能代表市場期待高成長，也可能偏貴；低本益比可能便宜，也可能是「價值陷阱」——公司成長停滯，市場不再期待。','<strong>ROE要看來源，不能只看數字。</strong>靠高負債撐起來的高ROE，背後財務風險也跟著放大。','<strong>好公司是研究的開始，不是買進的理由。</strong>真正的判斷，要在品質、價格、成長與風險之間找到可以負責的答案。'],
+  task:'選一家公司，完成估值偵查：EPS、股價、本益比、ROE、負債比率各是多少？和同業相比本益比偏高、偏低或合理？市場可能期待它什麼？如果未來成長不如預期，股價可能如何反應？你願意用現在的價格買嗎？為什麼？',
+  thinks:['為什麼EPS高不代表一定值得買？','本益比高一定代表股票太貴嗎？為什麼？','本益比低一定代表股票便宜嗎？為什麼？','ROE高代表什麼？為什麼還要看負債？','什麼是價值陷阱？','小羽這一章真正的成長是什麼？']
+},
+{
+  title:'高股息便當盒',
+  sub:'ETF是一籃子資產，但便當裡裝什麼比名字更重要',
+  story:`<p>阿哲第一次對ETF產生興趣，是因為「配息」兩個字。他本來只是坐在旁邊啃飯糰，聽到「每月配息」時，忽然抬起頭：<span class="dialogue">「每個月都會有錢進來？」</span></p>
+<p>對他來說，這四個字太有吸引力了。不是靠省飲料，也不是靠追飆股，而是把錢放進某個商品，然後它定期吐出一點現金——這感覺很像把零用錢升級。</p>
+<p>那天下午，林老師沒有一進教室就開投影。他提著幾個便當盒走進來，教室先是一陣困惑，接著有人以為老師要請客，氣氛立刻活絡起來。</p>
+<p>第一個打開，裡面只有白飯。第二個有飯、青菜、雞肉、蛋，還有一點水果。第三個看起來很豐富，但仔細看，幾乎全是炸物。第四個包裝很漂亮，盒蓋印著「高蛋白健康餐」，但裡面有大量醬料和加工食品。</p>
+<p><span class="dialogue">阿哲看著那四個便當盒，忍不住笑。「老師，今天要講營養嗎？」</span></p>
+<p><span class="dialogue">林老師也笑。「今天講ETF。」</span></p>
+<p><span class="dialogue">「ETF可以想成一個投資便當盒。你買的不是單一公司，而是一籃子資產。你不用自己一樣一樣挑食材，基金設計者已經按照某種規則幫你放進盒子裡。」</span></p>
+<p>阿哲覺得這個比喻很好懂——買單一股票像只買一道菜，那道菜如果壞掉，整餐就毀了。ETF則像買整個便當，至少不會只押在一樣東西上。</p>
+<p>可是林老師很快打開第三個全是炸物的便當盒：<span class="dialogue">「問題是，便當盒裡裝很多東西，不代表它一定均衡。有些ETF看起來是一籃子股票，但可能集中在同一個產業——如果整個產業一起下跌，它也跟著跌。」</span></p>
+<p>宇恩低頭寫下：分散公司，不等於分散產業。</p>
+<p>林老師看向阿哲：<span class="dialogue">「如果一檔ETF每個月配息，你覺得你變有錢了嗎？」</span></p>
+<p><span class="dialogue">「有錢進來，應該算吧？」</span></p>
+<p><span class="dialogue">「如果配息後，ETF淨值也下降呢？」</span></p>
+<p>阿哲愣住。他一直把配息想成額外收入，像是商品自己生出來的零用錢。可是如果配息只是把基金裡的一部分資產發還給投資人，而基金淨值因此下降，那事情就沒有那麼簡單了。</p>
+<div class="key-line">配息 ≠ 總報酬。真正要看的不是有沒有收到配息，而是配息加上淨值變化後，總資產是否增加。</div>
+<p>課堂尾聲，林老師請每個人在紙上寫下對ETF的一句新理解。阿哲寫：配息不是報酬全部，要看總資產有沒有增加。小羽寫：ETF分散的是標的，但不一定分散產業。</p>
+<p>阿豪寫得最慢。他最後寫下：ETF不會讓我立刻成為英雄，但也許能讓我不要一直靠運氣。</p>
+<p>林老師收紙時，看了那句話一眼，沒有多說什麼，只是點了點頭。</p>`,
+  learns:['<strong>ETF是投資便當盒，但便當裡裝什麼才是重點。</strong>分散單一公司風險，但市場整體下跌時仍會跌，不同類型有不同策略和風險。','<strong>配息不等於總報酬。</strong>真正要看的是配息加上淨值變化後，整體報酬如何。','<strong>分散公司，不等於分散產業。</strong>主題型ETF持有很多公司，但都集中在同一產業。','<strong>個股研究公司，ETF研究規則。</strong>買ETF要了解追蹤指數、篩選條件、成分股分布、費用率和配息來源。'],
+  task:'選一檔ETF，完成偵查：ETF名稱與代號？類型：市值型、高股息、科技型、主題型還是債券型？追蹤指數或投資策略是什麼？主要產業分布如何，是否集中特定產業？配息來源是否清楚？費用率多少？適合短期、中期或長期資金？',
+  thinks:['ETF為什麼比單一股票更分散？','ETF是否保證不會虧損？為什麼？','高股息ETF為什麼不等於一定安全？','配息和總報酬有什麼不同？','如果ETF配息後淨值下降，應該如何理解？','如果你要用ETF開始投資學習，你會選哪一種類型？為什麼？']
+},
+{
+  title:'保證獲利的黑洞',
+  sub:'虛擬貨幣、AI量化與假投資平台',
+  story:`<p>宇恩不是因為貪心才點進那個群組，至少他一開始不是這樣告訴自己的。</p>
+<p>它先出現在一篇科技文章下面，標題是：「AI量化交易如何改變年輕世代的資產配置？」文章寫得不差，沒有一開始就叫人投資，而是介紹量化交易如何用資料和演算法避免人性弱點。宇恩讀到一半，覺得很合理。</p>
+<p>文章最後，有一個討論社群連結，名稱很普通：「青年金融科技學習社群」。沒有誇張圖片，沒有名車豪宅，沒有「一夜翻倍」那種低級話術。它看起來甚至有點專業，這反而讓宇恩放下戒心。他按了加入。</p>
+<p>剛進群組時，氣氛確實像學習社群。有人分享區塊鏈基礎，有人討論比特幣和以太幣差異，也有人提醒不要亂信高報酬。幾天後，群組裡出現一位暱稱叫「K先生」的人。他分析市場波動，語氣不誇張，也不催人投資。他甚至常常提醒：不要投入生活費，不要借錢投資，不懂的商品不要碰。這些話讓宇恩更相信他——因為真正的騙子，應該不會一直提醒風險吧？</p>
+<p>K先生分享了一份「AI量化策略週報」，做得很漂亮——折線圖、勝率統計、回測結果、風險控管說明。週報最後寫著：目前僅開放小額測試名額，適合希望學習AI金融應用的學生。宇恩看到「學習」兩個字，又一次放下戒心。</p>
+<p>隔天，阿豪看著週報，皺起眉頭，對宇恩說：<span class="dialogue">「你要小心。不是只有很吵的群組才會讓人上頭。」</span>這句話從阿豪嘴裡說出來，讓宇恩愣了一下。幾週前，阿豪是最容易被群組帶動的人，現在他反而看出了相似的東西。</p>
+<p>那天晚上，K先生說，小額測試需要把錢換成USDT後轉入「指定錢包」，由AI策略帳戶統一執行，透過「社群合作錢包」處理，不需要自行註冊大型交易所。</p>
+<p>宇恩的心突然停了一下——指定錢包、社群合作錢包、不需要自行註冊大型交易所——這幾個詞讓他想起第一章和第二章的警訊：匯款到私人帳戶、不明錢包、不走正式平台。</p>
+<p>K先生回覆宇恩的質疑時補了一句：<span class="dialogue">「如果你不放心，可以先小額。真正的學習不是等完全準備好，而是用可承受風險開始。」</span></p>
+<div class="key-line">這才是黑洞的真正原理：不是因為它一開始很黑，而是因為它讓你越靠近，越難離開。</div>
+<p>第二天，宇恩把事情告訴林老師。林老師說明「養套殺」的模式：先用小額降低防備，再用假獲利建立信任，接著以保證金、手續費等理由要求追加款項。受害者因為已經投入金錢與期待，往往更難停下來。</p>
+<p>下課後，小晴問宇恩：<span class="dialogue">「你不是捨不得錢，對不對？你捨不得什麼？」</span></p>
+<p>宇恩想了很久，才說：<span class="dialogue">「我捨不得那種感覺——好像我比別人早一步知道未來。」</span></p>
+<p>說出口之後，他自己也安靜下來。原來真正吸引他的，不是3,000元能賺多少，而是那種站在新世界入口的感覺。</p>
+<p>分享最後，宇恩說了一句話：<span class="dialogue">「我以前以為自己不會被騙，因為我懂科技。現在我覺得，越懂一點科技，越可能相信包裝得很科技的陷阱。」</span></p>`,
+  learns:['<strong>詐騙不一定靠貪心，也靠渴望。</strong>每個人都有自己的入口——阿豪的是飆股，阿哲的是配息，宇恩的是未來感。知道自己的入口，才能守住它。','<strong>越專業的包裝，越需要仔細查。</strong>AI量化、回測績效、漂亮圖表，都不代表未來獲利。','<strong>了解「養套殺」三步驟。</strong>先小額降低防備、再假獲利建立信任、最後要求追加款項——及早說出來，比獨自藏著更能保護自己。','<strong>新金融可以學，保證獲利不能信。</strong>任何穩定高報酬、指定錢包、名額有限、代你操作，都是警訊。'],
+  task:'選一個投資平台或社群，完成防詐檢查：是否有正式公司名稱？是否要求匯款到私人帳戶或不明錢包？是否承諾穩定高報酬？是否強調名額有限？是否說先小額測試再追加？最重要的：我是否已經很想相信它？',
+  thinks:['宇恩一開始為什麼相信那個社群？','為什麼「學習社群」的包裝比直接喊賺錢更有說服力？','AI量化、回測績效與漂亮圖表，為什麼不能代表未來獲利？','要求轉入指定錢包，為什麼是重要警訊？','「我只是想學習」為什麼也可能變成降低警戒的理由？']
+},
+{
+  title:'金融業不是只有賣商品',
+  sub:'銀行、證券、投信、保險、風控、法遵與金融科技',
+  story:`<p>阿哲一直以為，金融業就是有很多櫃檯的地方——銀行大廳、叫號燈、制服、印章、轉帳、存款，最多再加一台提款機。</p>
+<p>阿豪的想像完全不同。在他心裡，金融業比較像交易室——很多螢幕、很多線圖、很多人快速判斷市場，買進、賣出、抓住機會。小羽覺得金融業應該重視規則、紀律、帳務和風險管理。宇恩覺得，未來的金融業應該藏在手機裡、API裡、AI模型裡、區塊鏈錢包裡。小晴想知道，是否真的有一種金融工作，是幫人把人生目標變成可以執行的財務計畫。</p>
+<p>林老師安排了一場參訪。地點是一棟位於市中心的金融大樓，玻璃帷幕反射著早上的天空。進門後，接待他們的陳襄理沒有先介紹商品，而是問了一個問題：<span class="dialogue">「你們覺得金融業賣的是什麼？」</span></p>
+<p>有人說賣錢，有人說賣投資商品，有人說賣服務。陳襄理聽完，微笑了一下：</p>
+<div class="key-line">「金融業表面上處理的是錢，但真正處理的是信任、時間和風險。」</div>
+<p><strong>銀行部門：</strong>銀行員告訴他們，開戶不只看證件是否齊全，也要確認帳戶用途，避免人頭帳戶和洗錢風險。阿哲立刻想到第一章，自己差點被「借帳戶收款500元」吸引——在銀行眼裡，帳戶是一種金融身分，被濫用的帳戶不只是一串號碼出問題，而是整個人的信用風險浮出來。</p>
+<p><strong>證券研究部門：</strong>研究員說，研究員不是每天猜股票明天漲跌，而是長期追蹤公司、產業、財報和競爭者。真正的研究不能只給結論，還要說明推論過程。如果判斷錯了，也要回頭檢討假設哪裡出了問題。阿豪聽著，臉有點熱——這和他前幾章做的事情完全相反。</p>
+<p><strong>投信部門：</strong>基金經理人問小晴：<span class="dialogue">「如果一個高中生一年後要買筆電，適不適合把錢放進股票型基金？如果一年後市場跌了20%，妳還能買筆電嗎？那這筆錢就不適合承擔太大的市場風險。不是因為ETF不好，而是因為資金期限不適合。」</span>小晴笑了一下，這和林老師在第三章問她的問題一模一樣。</p>
+<p><strong>風控與法遵部門：</strong>辦公室很安靜，很多人盯著報表、合約、流程圖和系統警示。宇恩聽到「洗錢防制」和「資安」時，立刻想到第二章的假銀行簡訊、第一章的人頭帳戶，還有第十章的虛擬貨幣黑洞——那些看似學生生活裡的小案件，原來和金融機構的核心工作直接相關。</p>
+<p>回程遊覽車上，阿哲打開手機，看了一眼數位帳戶，平板基金一點一點在增加，預備金也沒有被亂動。他忽然覺得，金融不是只有讓錢變多，也是讓人知道什麼錢現在能花，什麼錢要留給未來，什麼風險要自己承擔，什麼誘惑要慢下來查證。</p>`,
+  learns:['<strong>金融業處理的不只是錢，而是信任、時間和風險。</strong>每個部門都在問：如何讓錢在不同人、不同時間之間安全移動？','<strong>研究員和喊明牌的人，完全不同。</strong>真正的研究要提出可以被檢查的推論，而不是猜漲跌。','<strong>先問目標，再談商品。</strong>好的金融服務出發點是了解這筆錢的用途和時間，不是推薦最熱的商品。','<strong>金融科技越方便，越需要安全設計。</strong>資安、法遵、AI模型責任，是金融業能夠被信任的基礎。'],
+  task:'選三個感興趣的金融職務，完成偵查：主要工作是什麼？需要哪些能力？你最感興趣的原因是什麼？你認為金融業最重要的能力是數學、溝通、誠信、科技，還是風險意識？高中階段你可以先培養哪些能力？',
+  thinks:['為什麼陳襄理說金融業處理的是信任、時間和風險？','銀行開戶為什麼也需要確認帳戶用途？','證券研究員和投資群組裡喊明牌的人有什麼不同？','保險為什麼不是先看報酬，而是先看保障？','你認為未來金融人才最需要哪三種能力？']
+},
+{
+  title:'我們的第一份財務地圖',
+  sub:'從錢包失蹤，到讓錢開始有方向',
+  story:`<p>最後一堂金融偵探課，教室比平常安靜。不是因為大家沒有話說，而是因為每個人都知道，這堂課不是普通的上課。</p>
+<p>白板上沒有新的公式，投影幕上也沒有新的股票圖。林老師只在白板中央寫下一句話：</p>
+<div class="key-line">如果明天你拿到人生第一份薪水，你會讓它消失，還是讓它開始有方向？</div>
+<p>阿哲坐在座位上，看著那句話，忽然想起第一章的自己——站在學校側門，手裡拿著快空掉的錢包，裡面只剩一張一百元和幾枚零錢，以為自己的錢是不見了。後來他才知道，錢不會憑空消失，它只會流向自己沒有看見、沒有管理、沒有追問的地方。</p>
+<p>五個人圍坐在教室後方，桌上攤滿筆記、任務卡、支出表、ETF便當盒圖、公司健康檢查表、新聞偵探表和參訪手冊。那些紙堆在一起，看起來很亂，卻像整個學期留下來的證據。</p>
+<p><span class="dialogue">阿豪看著那堆資料，低聲說：「我們真的學了這麼多？」</span></p>
+<p><span class="dialogue">阿哲點點頭。「而且大部分是因為我們犯錯。」</span></p>
+<p>這句話讓大家都笑了。可是笑完之後，每個人都知道，這是真的。</p>
+<p>如果阿哲沒有月底破產，他不會開始記帳。如果宇恩沒有差點輸入假銀行簡訊，他不會真正理解數位安全。如果小晴沒有拿到那一萬元紅包，她不會理解錢要先問用途。如果阿豪沒有被飆股捧上去又摔下來，他不會知道股票不是代號。如果小羽沒有遇到好公司卻價格太貴的問題，她不會知道安全感也需要被檢查。</p>
+<p>阿哲畫了一條水流圖：收入像水源，從零用錢、紅包、打工收入流進來。如果沒有水道，水會四處流散，最後不知道去了哪裡。預算是水道，儲蓄目標是水庫，預備金是防洪池，投資則是比較遠的灌溉系統。</p>
+<p>小羽補上：<span class="dialogue">「你要放安全閘門。數位帳戶、OTP驗證碼、交易通知、帳戶不能借，這些都是閘門。如果水道沒有閘門，再多的錢也可能被詐騙或衝動消費帶走。」</span></p>
+<p>阿豪說：<span class="dialogue">「也要放社群訊息警戒區。股票群組、ETF討論、虛擬貨幣廣告、AI量化廣告、財經新聞標題，如果只學金融商品，卻不學怎麼判斷訊息，就很容易被帶走。」</span></p>
+<p>小晴說：<span class="dialogue">「那我們的地圖不能只有錢流向，也要有資訊流向。因為錯誤的資訊，會讓錢流向錯誤的地方。」</span></p>
+<p>正式簡報那天，阿豪站上台，沒有遮掩自己的錯誤。他說：<span class="dialogue">「我以前以為賺錢就是懂投資。後來才知道，短期獲利可能只是運氣，也可能只是市場暫時獎勵錯誤。真正危險的不是第一次犯錯，而是你賺到一點錢後，以為那不是錯誤。」</span></p>
+<p>教室很安靜。這不是很炫的投資心得，卻比任何獲利截圖都更有重量。</p>
+<p>林老師在白板上寫下五個詞：</p>
+<div class="formula-block">看見 → 分配 → 查證 → 承擔 → 修正</div>
+<p><span class="dialogue">「先看見錢和資訊怎麼流動。再把錢分配到合適的位置。遇到商品、新聞、平台、群組，要查證。做出決定後，要知道自己承擔什麼。最後，當錯誤發生，要願意修正。」</span></p>
+<p>放學後，阿哲走到手搖飲店前，買了一杯中杯無糖茶。不是因為不能買大杯，也不是因為害怕花錢，而是因為他知道今天自己真正想要的是什麼，也知道這筆錢不會妨礙他的平板基金。</p>
+<p>這就是改變——不是不花錢，不是不投資，不是不冒險，不是每一次都做最正確的選擇，而是在選擇之前，多停一下，多查一下，多問一句：</p>
+<div class="key-line">這筆錢，要帶我去哪裡？</div>`,
+  learns:['<strong>財務地圖是判斷的順序，不是投資的清單。</strong>先看見、再分配、遇決定時查證、做選擇後承擔、犯錯後修正。','<strong>地圖有五層，每一層都有任務。</strong>生活安全層、目標管理層、投資學習層、風險防護層、職涯與未來層——層層建立完整的金融能力。','<strong>資訊也要管理，不只是金錢。</strong>錯誤的資訊，會讓錢流向錯誤的地方。','<strong>知道自己的弱點，是財務能力的一部分。</strong>知道弱點不是認輸，而是知道哪裡最需要慢下來、查清楚。'],
+  task:'完成屬於自己的財務地圖：收入來源有哪些？三帳戶如何分配（生活、儲蓄、預備金）？我的三個月內目標是什麼？一年內目標是什麼？五年後目標是什麼？我最大的金融弱點是什麼？如果明天拿到人生第一份薪水，我會怎麼安排？',
+  thinks:['為什麼本書從錢包失蹤開始，而不是從股票投資開始？','你認為自己的金錢弱點比較像哪個角色？','生活費、預備金、短期目標和長期投資，為什麼不能混在一起？','如果你收到第一份薪水，你會如何分配？','你希望自己的第一張財務地圖，一年後出現什麼改變？']
+}
+];
+
+let current = -1;
+
+function goHome() {
+  document.getElementById('cover-page').style.display = 'block';
+  document.getElementById('chapter-page').style.display = 'none';
+  document.getElementById('back-link').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showChapter(idx) {
+  current = idx;
+  const ch = chapters[idx];
+  document.getElementById('cover-page').style.display = 'none';
+  document.getElementById('chapter-page').style.display = 'block';
+  document.getElementById('back-link').style.display = 'flex';
+  document.getElementById('ch-label').textContent = '第 ' + (idx+1) + ' 章';
+  document.getElementById('ch-title').textContent = ch.title;
+  document.getElementById('ch-subtitle').textContent = ch.sub;
+  document.getElementById('story-body').innerHTML = ch.story;
+  document.getElementById('learn-body').innerHTML = ch.learns.map((l,i)=>`<div class="learn-item"><div class="learn-num">${i+1}</div><div class="learn-text">${l}</div></div>`).join('');
+  document.getElementById('task-body').innerHTML = ch.task;
+  document.getElementById('think-body').innerHTML = ch.thinks.map(t=>`<li>${t}</li>`).join('');
+  const nav = document.getElementById('ch-nav');
+  nav.innerHTML = (idx > 0 ? `<div class="ch-nav-btn" onclick="showChapter(${idx-1})">← 上一章</div>` : '<div></div>') +
+    (idx < chapters.length-1 ? `<div class="ch-nav-btn primary" onclick="showChapter(${idx+1})">下一章 →</div>` : `<div class="ch-nav-btn primary" onclick="goHome()">回到目錄</div>`);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+const toc = document.getElementById('toc-list');
+toc.innerHTML = chapters.map((ch,i)=>`
+  <li class="toc-item" onclick="showChapter(${i})">
+    <span class="toc-num">第 ${i+1} 章</span>
+    <span><span class="toc-ch-title">${ch.title}</span><span class="toc-ch-sub">${ch.sub}</span></span>
+    <span class="toc-arrow">›</span>
+  </li>`).join('');
+</script>
+</body>
+</html>
